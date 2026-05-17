@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persist Foundry — Venture Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@300;400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap"
+    rel="stylesheet" />
+  <script>
+    (function () {
+      var t = localStorage.getItem("persist-theme");
+      document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    })();
+  </script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #080808;
+      --bg-elevated: #0f0f0f;
+      --surface: #2a2a2a;
+      --text: #f2ede8;
+      --muted: #7a7a7a;
+      --accent: #c8f135;
+      --on-accent: #080808;
+      --accent-subtle: rgba(200, 241, 53, 0.08);
+      --border: #1e1e1e;
+      --grain-opacity: 0.04;
+      --nav-shadow: none;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f7f4f0;
+      --bg-elevated: #ffffff;
+      --surface: #ebe6df;
+      --text: #141414;
+      --muted: #6b6560;
+      --accent: #8aad1a;
+      --on-accent: #080808;
+      --accent-subtle: rgba(138, 173, 26, 0.12);
+      --border: #e0dcd6;
+      --grain-opacity: 0.06;
+      --nav-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+    }
+
+    :root {
+      --font-display: "Cormorant Garamond", Georgia, serif;
+      --font-mono: "DM Mono", monospace;
+      --font-body: "DM Sans", system-ui, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.4s var(--ease), color 0.4s var(--ease);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .display {
+      font-family: var(--font-display);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--accent);
+      color: var(--on-accent);
+      border: none;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.25rem;
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.35s var(--ease), color 0.35s var(--ease);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 0.5rem 0;
+      transition: color 0.3s;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+    }
+
+    .text-link {
+      color: var(--muted);
+      font-size: 14px;
+      border-bottom: 1px solid transparent;
+      transition: color 0.3s, border-color 0.3s;
+    }
+
+    .text-link:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    .text-link-accent {
+      color: var(--accent);
+    }
+
+    .text-link-accent:hover {
+      opacity: 0.85;
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .field-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin: -0.25rem 0 0.75rem;
+      line-height: 1.5;
+    }
+
+    .field-input,
+    .field-textarea,
+    .field-select {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      padding: 0.85rem 1rem;
+      border-radius: 4px;
+      transition: border-color 0.3s;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus,
+    .field-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .optional-tag {
+      color: var(--accent);
+      font-size: 12px;
+      margin-top: 0.35rem;
+    }
+
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 2rem;
+    }
+
+    .progress-seg {
+      flex: 1;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      transition: background 0.4s;
+    }
+
+    .progress-seg.done {
+      background: var(--accent);
+    }
+
+    .pill-radio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill-radio button {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--muted);
+      border-radius: 999px;
+      font-size: 13px;
+      transition: all 0.35s var(--ease);
+    }
+
+    .pill-radio button.selected {
+      border-color: var(--accent);
+      background: var(--accent-subtle);
+      color: var(--text);
+    }
+
+    .theme-toggle {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    @keyframes marquee {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .ticker-track {
+      display: flex;
+      gap: 3rem;
+      width: max-content;
+      animation: marquee 30s linear infinite;
+    }
+
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    .ticker-item {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      opacity: 0.4;
+      white-space: nowrap;
+      transition: opacity 0.35s, transform 0.35s;
+    }
+
+    .ticker-item:hover {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .nav-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--nav-shadow);
+      transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+    }
+
+    .apply-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 1.5rem 3rem;
+    }
+
+    .apply-card {
+      width: 100%;
+      max-width: 640px;
+      padding: 2.5rem;
+    }
+
+    .blur-gradient {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 45vh;
+      background: linear-gradient(to top, var(--bg) 10%, transparent 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @supports (backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px)) {
+      .blur-gradient {
+        background: linear-gradient(to top, color-mix(in srgb, var(--bg) 60%, transparent) 0%, transparent 100%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        mask-image: linear-gradient(to top, black 20%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to top, black 20%, transparent 100%);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hide-mobile {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .hero-grid .v-rule {
+        display: none;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.0/babel.min.js" crossorigin></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useRef, useCallback, createContext, useContext } = React;
+    const { createRoot } = ReactDOM;
+
+    const ThemeContext = createContext({ theme: "dark", toggle: () => { } });
+
+    function ThemeProvider({ children }) {
+      const [theme, setTheme] = useState(() => {
+        const stored = localStorage.getItem("persist-theme");
+        return stored === "light" ? "light" : "dark";
+      });
+
+      useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("persist-theme", theme);
+      }, [theme]);
+
+      const toggle = useCallback(() => {
+        setTheme((t) => (t === "dark" ? "light" : "dark"));
+      }, []);
+
+      return (
+        <ThemeContext.Provider value={{ theme, toggle }}>
+          {children}
+        </ThemeContext.Provider>
+      );
+    }
+
+    function ThemeToggle() {
+      const { theme, toggle } = useContext(ThemeContext);
+      const isDark = theme === "dark";
+      return (
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={toggle}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          title={isDark ? "Light mode" : "Dark mode"}
+        >
+          {isDark ? (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21 14.5A7.5 7.5 0 0 1 9.5 3.5a7.5 7.5 0 1 0 11.5 11z" />
+            </svg>
+          )}
+        </button>
+      );
+    }
+
+    const INITIAL_FORM = {
+      name: "", email: "", online: "", teamType: "solo", teamCount: "1",
+      idea: "", problem: "", stage: "idea",
+      productUrl: "", files: "", traction: "",
+      challenge: "",
+      loomUrl: "", source: "",
+      confirmAccurate: false, confirmResponse: false,
+    };
+
+    const STATS = [
+      { value: 30, suffix: "+", label: "Companies Launched" },
+      { value: 117, prefix: "$", suffix: "M", label: "Net Asset Value" },
+      { value: 400, suffix: "", label: "Advisors" },
+      { value: 67, suffix: "B", label: "Impressions Generated" },
+    ];
+
+    const TICKER_LOGOS = [
+      "OpenDroids", "Swissmote", "SongGPT", "FaceSearch AI", "GIF Studios",
+      "Bump.fm", "Clo.ai", "Flic", "Deepvid AI", "Alphabetski",
+    ];
+
+    const PORTFOLIO = [
+      { name: "OpenDroids", category: "Robotics", year: "2024", tags: ["B2B"], desc: "Human-centric home robotics. Built for homes, hospitality, and elderly care.", founder: "Jack Jay", url: "#" },
+      { name: "FaceSearch AI", category: "Privacy", year: "2023", tags: ["AI"], desc: "Reverse photo search tool. 400K+ users. $8K+ MRR.", founder: "Adil Sameer, Bhavya Bansal", url: "#" },
+      { name: "Bump.fm", category: "Web3 Music", year: "2024", tags: ["Web3"], desc: "Solana-native music platform. Fans stake songs.", founder: "Jeremy Gardner", url: "#" },
+      { name: "SongGPT", category: "Gen AI", year: "2024", tags: ["AI", "Consumer"], desc: "AI music creation. 150K+ songs. 3,000 daily users.", founder: "Swapnil Sharma", url: "#" },
+      { name: "Swissmote", category: "B2B", year: "2023", tags: ["B2B"], desc: "Remote talent infrastructure for global teams.", founder: "Persist Portfolio", url: "#" },
+      { name: "Deepvid AI", category: "Gen AI", year: "2024", tags: ["AI"], desc: "AI-powered video creation and editing at scale.", founder: "Persist Portfolio", url: "#" },
+    ];
+
+    const FILTERS = ["All", "AI", "Web3", "B2B", "Consumer"];
+
+    const MODEL_STEPS = [
+      { n: "01", title: "APPLY TO THE FELLOWSHIP", body: "Submit your idea or join with an open one. We evaluate founder potential — not résumés, not pedigree." },
+      { n: "02", title: "STARTUPATHON", body: "Compete in a real build sprint. First to ship a working MVP gets funded, gets equity, and becomes CEO. Real assignments. Salary + equity. Backed by Persist." },
+      { n: "03", title: "STUDIO SUPPORT", body: "Once you're in — design, engineering, legal, recruiting, and a 400-person advisor network are yours to deploy." },
+      { n: "04", title: "LAUNCH + SCALE", body: "We help portfolio companies get to revenue, raise externally, and exit. We've done it 30+ times." },
+    ];
+
+    const SOURCE_OPTIONS = ["Twitter", "LinkedIn", "Referral", "YouTube", "Other"];
+
+    function useReveal(threshold = 0.12) {
+      const ref = useRef(null);
+      const [visible, setVisible] = useState(false);
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const obs = new IntersectionObserver(([e]) => {
+          if (e.isIntersecting) { setVisible(true); obs.disconnect(); }
+        }, { threshold });
+        obs.observe(el);
+        return () => obs.disconnect();
+      }, []);
+      return [ref, visible];
+    }
+
+    function useCountUp(target, duration = 1500, start = false, decimals = 0) {
+      const [val, setVal] = useState(0);
+      useEffect(() => {
+        if (!start) return;
+        const t0 = performance.now();
+        const tick = (now) => {
+          const p = Math.min((now - t0) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          setVal(Math.round(eased * target * Math.pow(10, decimals)) / Math.pow(10, decimals));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }, [target, duration, start, decimals]);
+      return val;
+    }
+
+    function Reveal({ children, className = "", delay = 0, style = {} }) {
+      const [ref, visible] = useReveal();
+      return (
+        <div
+          ref={ref}
+          className={`reveal ${visible ? "visible" : ""} ${className}`}
+          style={{ transitionDelay: `${delay}ms`, ...style }}
+        >
+          {children}
+        </div>
+      );
+    }
+
+    function StatCell({ stat, animate }) {
+      const v = useCountUp(stat.value, 1500, animate);
+      const display = `${stat.prefix || ""}${stat.decimals ? v.toFixed(stat.decimals) : v}${stat.suffix}`;
+      return (
+        <div style={{ textAlign: "center" }}>
+          <div className="display" style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)", fontStyle: "italic", lineHeight: 1, color: "var(--text)" }}>
+            {display}
+          </div>
+          <div className="mono" style={{ fontSize: 11, color: "var(--muted)", marginTop: 12, letterSpacing: "0.08em" }}>
+            {stat.label}
+          </div>
+        </div>
+      );
+    }
+
+    function Nav({ onApply }) {
+      return (
+        <nav className="nav-sticky">
+          <div style={{ maxWidth: 1200, margin: "0 auto", padding: "1rem 1.5rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+            <a href="#" className="mono" style={{ fontSize: 13, letterSpacing: "0.15em", fontWeight: 300 }}>
+              PERSIST <span style={{ opacity: 0.5 }}>FOUNDRY</span> ↗
+            </a>
+            <div style={{ display: "flex", gap: "2rem", alignItems: "center" }} className="hide-mobile">
+              {["Home", "About", "Portfolio", "Blog"].map((l) => (
+                <a key={l} href={`#${l.toLowerCase()}`} style={{ fontSize: 14, color: "var(--muted)", transition: "color 0.3s" }}
+                  onMouseEnter={(e) => e.target.style.color = "var(--text)"}
+                  onMouseLeave={(e) => e.target.style.color = "var(--muted)"}>
+                  {l}
+                </a>
+              ))}
+            </div>
+            <div className="nav-actions">
+              <ThemeToggle />
+              <button type="button" className="btn-outline" onClick={onApply}>Apply to Fellowship →</button>
+            </div>
+          </div>
+        </nav>
+      );
+    }
+
+    function Hero({ onApply }) {
+      const { theme } = useContext(ThemeContext);
+      const [statsRef, statsVisible] = useReveal(0.2);
+      return (
+        <section id="home" style={{ minHeight: "100vh", position: "relative", display: "flex", flexDirection: "column" }}>
+          {theme === "dark" && (
+            <div className="spline-container" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
+              <iframe src="https://my.spline.design/3dgradient-AcpgG6LxFkpnJSoowRHPfcbO" frameBorder="0" width="100%" height="100%" id="aura-spline"></iframe>
+            </div>
+          )}
+          {theme === "light" && (
+            <div className="spline-container" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
+              <iframe src="https://my.spline.design/flowingribbon-TlkEaNrvCCNZuJBNJN3LXpRF" frameBorder="0" width="100%" height="100%" id="aura-spline"></iframe>
+            </div>
+          )}
+          <div className="grain" style={{ zIndex: 1 }} />
+
+          <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', padding: "6rem 1.5rem 3rem", position: "relative", zIndex: 2 }}>
+            <div style={{ maxWidth: 1200, margin: "0 auto", width: "100%", flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+              <div style={{ marginTop: "auto", position: "relative", zIndex: 10 }}>
+                <div className="reveal visible" style={{ marginBottom: "1.5rem" }}>
+                  <div className="display" style={{ fontSize: "clamp(3rem, 5vw, 4.5rem)", fontStyle: "italic", lineHeight: 1.05, color: "var(--text)" }}>Empowering Ventures</div>
+                  <div className="display" style={{ fontSize: "clamp(3rem, 5vw, 4.5rem)", fontStyle: "italic", lineHeight: 1.05, color: "var(--text)" }}>Accelerating Growth</div>
+                </div>
+                <Reveal delay={100}>
+                  <p style={{ fontSize: 22, lineHeight: 1.6, maxWidth: 640, marginBottom: "2rem", color: "var(--text)" }}>
+                    We don't wait for you to be ready.<br />
+                    We build the company with you —<br />
+                    and we pay you while we do it.
+                  </p>
+                </Reveal>
+                <Reveal delay={200}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "center", marginBottom: "1rem" }}>
+                    <button type="button" className="btn-primary" onClick={onApply}>Apply to Fellowship →</button>
+                    <a href="#portfolio" className="text-link">View Portfolio ↓</a>
+                  </div>
+                </Reveal>
+              </div>
+            </div>
+          </div>
+          <div className="blur-gradient" />
+
+          <div style={{ background: "var(--bg)", borderTop: "1px solid var(--border)", padding: "2.5rem 1.5rem 3rem", position: "relative", zIndex: 2 }} ref={statsRef}>
+            <div style={{ maxWidth: 1200, margin: "0 auto", width: "100%" }}>
+              <div className="stats-row" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "2rem" }}>
+                {STATS.map((s) => (
+                  <StatCell key={s.label} stat={s} animate={statsVisible} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function Ticker() {
+      const items = [...TICKER_LOGOS, ...TICKER_LOGOS];
+      return (
+        <section style={{ background: "var(--bg-elevated)", height: 80, display: "flex", alignItems: "center", overflow: "hidden" }}>
+          <div style={{ maxWidth: 1200, margin: "0 auto", width: "100%", display: "flex", alignItems: "center", gap: "1.5rem", padding: "0 1.5rem" }}>
+            <span className="label" style={{ whiteSpace: "nowrap" }}>Built by Persist</span>
+            <div style={{ width: 40, height: 1, background: "var(--border)", flexShrink: 0 }} />
+            <div className="ticker-wrap" style={{ flex: 1, overflow: "hidden", maskImage: "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)" }}>
+              <div className="ticker-track">
+                {items.map((name, i) => (
+                  <span key={`${name}-${i}`} className="ticker-item">{name}</span>
+                ))}
+              </div>
+            </div>
+            <a href="#portfolio" className="mono text-link-accent" style={{ padding: "0 1.5rem 0 0.5rem", fontSize: 18, flexShrink: 0 }} aria-label="Portfolio">→</a>
+          </div>
+        </section>
+      );
+    }
+
+    function Credibility() {
+      return (
+        <section style={{ padding: "6rem 1.5rem", maxWidth: 1200, margin: "0 auto" }}>
+          <div className="two-col reveal visible" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3rem", marginBottom: "2.5rem" }}>
+            <div className="card" style={{ padding: "2.5rem" }}>
+              <p className="display" style={{ fontSize: 28, fontStyle: "italic", lineHeight: 1.5, margin: 0 }}>
+                "The Persist model is the de-risked path to founding a company — salary, equity, and infrastructure from day one."
+              </p>
+              <p className="mono" style={{ fontSize: 11, color: "var(--muted)", marginTop: "1.5rem" }}>— Jack Jay, Founder</p>
+            </div>
+            <div>
+              <p className="label" style={{ marginBottom: "1rem" }}>Backed by</p>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 28, fontWeight: 400, letterSpacing: "0.2em", marginBottom: "2rem", color: "var(--text)" }}>TETHER</div>
+              <p className="label" style={{ marginBottom: "1rem" }}>Co-invested with</p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+                {["DNA Fund", "Percival VC", "Blockchain FF", "Welara"].map((n) => (
+                  <span key={n} className="mono" style={{ fontSize: 12, color: "var(--muted)", opacity: 0.7 }}>{n}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <Reveal>
+            <p style={{ fontSize: 16, color: "var(--muted)", maxWidth: 720, lineHeight: 1.7 }}>
+              The founders of Tether — the world's most-used stablecoin, processing over $20 trillion in annual transaction volume — back Persist Foundry. That's not a logo. That's a signal.
+            </p>
+          </Reveal>
+        </section>
+      );
+    }
+
+    function About() {
+      const cards = [
+        { n: "01", title: "SALARY", body: "Founding teams receive a salary from day one. No savings runway required." },
+        { n: "02", title: "EQUITY", body: "Founders retain equity. We take a studio stake for the infrastructure we provide." },
+        { n: "03", title: "INFRASTRUCTURE", body: "Design. Dev. Legal. Recruiting. Mentors. All internal to Persist." },
+      ];
+      return (
+        <section id="about" style={{ padding: "6rem 1.5rem", maxWidth: 1200, margin: "0 auto" }}>
+          <p className="label" style={{ marginBottom: "2rem" }}>What is Persist Foundry?</p>
+          <div className="two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3rem" }}>
+            <Reveal>
+              <div style={{ fontSize: 18, lineHeight: 1.7, color: "var(--text)" }}>
+                <p>We are a <strong>venture studio</strong>, not an accelerator.</p>
+                <p style={{ marginTop: "1.25rem" }}>The difference: We don't take a batch of companies and hope. We build alongside founders from the first line of code to the first dollar of revenue.</p>
+                <p style={{ marginTop: "1.25rem" }}>30 companies launched. $117M in net asset value. Still building.</p>
+                <a href="#" className="text-link" style={{ display: "inline-block", marginTop: "1.5rem" }}>Learn the full story →</a>
+              </div>
+            </Reveal>
+            <div>
+              {cards.map((c, i) => (
+                <Reveal key={c.n} delay={i * 80}>
+                  <div className="card" style={{ padding: "1.75rem", borderRadius: i === 0 ? "8px 8px 0 0" : i === 2 ? "0 0 8px 8px" : 0, borderBottom: i < 2 ? "none" : undefined }}>
+                    <div style={{ display: "flex", gap: "1.25rem", alignItems: "flex-start" }}>
+                      <span className="display" style={{ fontSize: 48, fontStyle: "italic", color: "var(--accent)", lineHeight: 1 }}>{c.n}</span>
+                      <div>
+                        <p className="mono" style={{ fontSize: 12, marginBottom: "0.5rem" }}>{c.title}</p>
+                        <p style={{ fontSize: 14, color: "var(--muted)", margin: 0, lineHeight: 1.6 }}>{c.body}</p>
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function Portfolio() {
+      const [filter, setFilter] = useState("All");
+      const filtered = filter === "All" ? PORTFOLIO : PORTFOLIO.filter((p) => p.tags.includes(filter));
+
+      const images = {
+        "OpenDroids": "https://cdn.prod.website-files.com/623ae64112adcf772da9687e/69330782592131b475ad8f5c_OpenDroids%20Thumbnail%20f.webp",
+        "FaceSearch AI": "https://cdn.prod.website-files.com/623ae64112adcf772da9687e/693307f4769c40d6e1237763_Facesearch%20ai%20thumbnail.webp",
+        "Bump.fm": "https://cdn.prod.website-files.com/623eb8c6eb9b328644ade032/6929d6962a6fd950b3e78ebd_Bumpfm%20Cover%20thumbnail.webp",
+        "SongGPT": "https://cdn.prod.website-files.com/623eb8c6eb9b328644ade032/689f17b778ba48fe999b08f7_Screenshot%20(52).png",
+        "Swissmote": "https://cdn.prod.website-files.com/623ae64112adcf772da9687e/693307a1afd136ed55680c7f_Swissmote%20Cover.webp",
+        "Deepvid AI": "https://cdn.prod.website-files.com/623eb8c6eb9b328644ade032/692b1c72e836a72aa8ea2a05_Deepvid%20ai%20cover%202.webp",
+      };
+
+      return (
+        <section id="portfolio" style={{ padding: "6rem 1.5rem", maxWidth: 1200, margin: "0 auto", position: "relative" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4rem", flexWrap: "wrap", gap: "1rem" }}>
+            <span className="label">Portfolio</span>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
+              <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>FILTER:</span>
+              {FILTERS.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFilter(f)}
+                  style={{
+                    padding: "0.4rem 0.9rem",
+                    border: "1px solid",
+                    borderColor: filter === f ? "var(--accent)" : "var(--border)",
+                    background: filter === f ? "var(--accent-subtle)" : "transparent",
+                    color: filter === f ? "var(--text)" : "var(--muted)",
+                    borderRadius: 999,
+                    fontSize: 12,
+                    fontFamily: "var(--font-mono)",
+                    transition: "all 0.3s",
+                  }}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '50vh', paddingBottom: '20vh' }}>
+            {filtered.map((co, i) => {
+              const placeholderImg = images[co.name] || `https://picsum.photos/seed/${encodeURIComponent(co.name)}/800/500`;
+
+              return (
+                <div
+                  key={co.name}
+                  style={{
+                    position: 'sticky',
+                    top: `calc(15vh + ${i * 30}px)`,
+                    width: '100%',
+                    maxWidth: '840px',
+                    height: '500px',
+                    margin: '0 auto',
+                    borderRadius: '16px',
+                    boxShadow: i === 0 ? '0 -10px 30px rgba(0,0,0,0.15), 0 30px 60px rgba(0,0,0,0.3)' : 'none',
+                    overflow: 'hidden',
+                    background: 'var(--bg-elevated)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    zIndex: i + 1,
+                  }}
+                >
+                  <img src={placeholderImg} alt={co.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+
+                  <div style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    padding: '6rem 2.5rem 2rem',
+                    color: '#fff',
+                    zIndex: 10,
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.4) 60%, transparent 100%)',
+                      backdropFilter: 'blur(16px)',
+                      WebkitBackdropFilter: 'blur(16px)',
+                      maskImage: 'linear-gradient(to top, black 50%, transparent 100%)',
+                      WebkitMaskImage: 'linear-gradient(to top, black 50%, transparent 100%)',
+                      zIndex: -1,
+                    }} />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '1rem' }}>
+                      <div>
+                        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', marginBottom: '0.75rem' }}>
+                          <span className="mono" style={{ fontSize: 12, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                            {co.category}
+                          </span>
+                          <span className="mono" style={{ fontSize: 12, opacity: 0.6, letterSpacing: '0.05em' }}>· {co.year}</span>
+                        </div>
+                        <h3 className="display" style={{ fontSize: '32px', margin: '0 0 0.75rem', lineHeight: 1.1, textShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>{co.name}</h3>
+                        <p style={{ fontSize: '15px', margin: 0, opacity: 0.85, maxWidth: '520px', lineHeight: 1.6 }}>
+                          {co.desc}
+                        </p>
+                        <p className="mono" style={{ fontSize: '11px', margin: '1.5rem 0 0', opacity: 0.5, letterSpacing: '0.05em' }}>
+                          FOUNDER: {co.founder.toUpperCase()}
+                        </p>
+                      </div>
+                      <a
+                        href={co.url}
+                        style={{
+                          flexShrink: 0,
+                          background: '#fff',
+                          color: '#000',
+                          padding: '0.75rem 1.5rem',
+                          fontSize: '13px',
+                          fontWeight: 600,
+                          borderRadius: '999px',
+                          textDecoration: 'none',
+                          transition: 'transform 0.3s, opacity 0.3s',
+                          display: 'inline-block'
+                        }}
+                        onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.opacity = '0.9'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.opacity = '1'; }}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View Project ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div style={{ textAlign: "center", marginTop: "2rem" }}>
+            <p className="mono" style={{ fontSize: 11, color: "var(--muted)", letterSpacing: "0.1em" }}>SCROLL TO EXPLORE</p>
+          </div>
+        </section>
+      );
+    }
+
+    function Model({ onApply }) {
+      return (
+        <section style={{ padding: "6rem 1.5rem", maxWidth: 1200, margin: "0 auto" }}>
+          <p className="label">The Persist Model</p>
+          <h2 className="display" style={{ fontSize: 32, fontStyle: "italic", margin: "0.5rem 0 0.5rem", fontWeight: 400 }}>How we go from idea to funded company.</h2>
+          <div style={{ marginTop: "3rem" }}>
+            {MODEL_STEPS.map((step, i) => (
+              <ModelStep key={step.n} step={step} index={i} />
+            ))}
+          </div>
+          <div style={{ marginTop: "2.5rem" }}>
+            <button type="button" className="btn-primary" onClick={onApply}>Apply to Fellowship →</button>
+          </div>
+        </section>
+      );
+    }
+
+    function ModelStep({ step, index }) {
+      const [ref, visible] = useReveal();
+      return (
+        <div
+          ref={ref}
+          className={`reveal ${visible ? "visible" : ""}`}
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(200px, 280px) 1fr",
+            gap: "2rem",
+            padding: "1.75rem 0",
+            borderBottom: "1px solid var(--border)",
+            transitionDelay: `${index * 150}ms`,
+          }}
+        >
+          <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start", borderRight: "1px solid var(--border)", paddingRight: "2rem" }}>
+            <span className="mono" style={{ fontSize: 10, color: "var(--accent)" }}>STEP {step.n}</span>
+            <span className="mono" style={{ fontSize: 14, fontWeight: 500, color: "var(--text)" }}>{step.title}</span>
+          </div>
+          <p style={{ fontSize: 15, color: "var(--muted)", margin: 0, lineHeight: 1.6 }}>{step.body}</p>
+        </div>
+      );
+    }
+
+    function Testimonials() {
+      const quotes = [
+        { text: "Persist gave me a salary while I built OpenDroids. I wouldn't have been able to go full-time otherwise.", name: "Jack Jay", role: "Founder, OpenDroids" },
+        { text: "We went from idea to $8K MRR in under 12 months. The advisor network unlocked partnerships we couldn't have reached on our own.", name: "Adil Sameer", role: "Founder, FaceSearch AI" },
+      ];
+      return (
+        <section style={{ padding: "6rem 1.5rem", maxWidth: 1200, margin: "0 auto" }}>
+          <p className="label" style={{ marginBottom: "2rem" }}>From the Portfolio</p>
+          <div className="two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+            {quotes.map((q) => (
+              <Reveal key={q.name}>
+                <div className="card" style={{ padding: "2rem" }}>
+                  <p className="display" style={{ fontSize: 20, fontStyle: "italic", lineHeight: 1.7, margin: "0 0 1.5rem" }}>"{q.text}"</p>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                    <div style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--surface)", border: "1px solid var(--border)" }} />
+                    <div>
+                      <p className="mono" style={{ fontSize: 11, color: "var(--text)", margin: 0 }}>— {q.name}</p>
+                      <p className="mono" style={{ fontSize: 11, color: "var(--muted)", margin: 0 }}>{q.role}</p>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    function Footer({ onApply }) {
+      return (
+        <footer style={{ borderTop: "1px solid var(--border)", padding: "4rem 1.5rem 2rem", maxWidth: 1200, margin: "0 auto" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "2rem", marginBottom: "3rem" }}>
+            <div>
+              <p className="mono" style={{ fontSize: 13, letterSpacing: "0.15em", marginBottom: "0.5rem" }}>PERSIST FOUNDRY</p>
+              <p style={{ fontSize: 14, color: "var(--muted)", marginBottom: "1rem" }}>persist.org</p>
+              <p style={{ fontSize: 14, color: "var(--muted)", maxWidth: 280 }}>Backed by the founders of Tether</p>
+              <div style={{ display: "flex", gap: "1rem", marginTop: "1.25rem" }}>
+                {["LI", "IG", "YT"].map((s) => (
+                  <a key={s} href="#" className="mono" style={{ fontSize: 12, color: "var(--muted)" }}>[{s}]</a>
+                ))}
+              </div>
+            </div>
+            <button type="button" className="mono text-link-accent" style={{ fontSize: 14, background: "none", border: "none" }} onClick={onApply}>APPLY NOW →</button>
+            <div style={{ display: "flex", gap: "4rem" }}>
+              <div>
+                <p className="label" style={{ marginBottom: "1rem" }}>Explore</p>
+                {["Home", "About", "Portfolio", "Blog", "Our Team"].map((l) => (
+                  <a key={l} href="#" style={{ display: "block", fontSize: 14, color: "var(--muted)", marginBottom: "0.5rem" }}>{l}</a>
+                ))}
+              </div>
+              <div>
+                <p className="label" style={{ marginBottom: "1rem" }}>Work with us</p>
+                {["Fellowship", "Careers", "Invest", "Contact"].map((l) => (
+                  <a key={l} href="#" style={{ display: "block", fontSize: 14, color: "var(--muted)", marginBottom: "0.5rem" }}>{l}</a>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "1.5rem", display: "flex", flexWrap: "wrap", gap: "1rem", fontSize: 12, color: "var(--muted)" }}>
+            <span>© 2026 Persist Foundry</span>
+            <span>·</span>
+            {["Terms", "Privacy", "DIA Wiki"].map((l) => (
+              <a key={l} href="#" style={{ color: "var(--muted)" }}>{l}</a>
+            ))}
+          </div>
+        </footer>
+      );
+    }
+
+    function ProgressBar({ step, total = 5 }) {
+      return (
+        <div className="progress-bar">
+          {Array.from({ length: total }, (_, i) => (
+            <div key={i} className={`progress-seg ${i < step ? "done" : ""}`} />
+          ))}
+        </div>
+      );
+    }
+
+    function ApplyLayout({ children, stepLabel, step, total = 5 }) {
+      return (
+        <div className="apply-shell">
+          <div style={{ width: "100%", maxWidth: 560 }}>
+            {step > 0 && <ProgressBar step={step} total={total} />}
+            {stepLabel && (
+              <p className="mono" style={{ fontSize: 11, color: "var(--accent)", marginBottom: "1.5rem", letterSpacing: "0.05em" }}>
+                {stepLabel}
+              </p>
+            )}
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    function ApplyNav({ onBack, onNext, nextLabel = "Continue →", nextDisabled = false }) {
+      return (
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "2.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--border)" }}>
+          <button type="button" className="btn-ghost" onClick={onBack}>← Back</button>
+          <button type="button" className="btn-primary" onClick={onNext} disabled={nextDisabled} style={{ opacity: nextDisabled ? 0.5 : 1 }}>
+            {nextLabel}
+          </button>
+        </div>
+      );
+    }
+
+    function ApplicationGate({ onBegin, onBack }) {
+      return (
+        <div className="apply-shell">
+          <div className="card apply-card">
+            <h1 className="mono" style={{ fontSize: 12, letterSpacing: "0.15em", marginBottom: "2rem" }}>PERSIST FELLOWSHIP APPLICATION</h1>
+            <h2 style={{ fontSize: 20, marginBottom: "1rem" }}>Before you start.</h2>
+            <p style={{ color: "var(--muted)", lineHeight: 1.7, marginBottom: "1rem" }}>
+              The Fellowship is for founders who are serious about building — not exploring. We review every application and respond to everyone. If you're selected, you'll receive a salary, equity, and access to the full Persist infrastructure from day one.
+            </p>
+            <p style={{ color: "var(--muted)", lineHeight: 1.7, marginBottom: "1.5rem" }}>
+              We're not looking for the finished pitch. We're looking for the founder.
+            </p>
+            <div style={{ borderTop: "1px solid var(--border)", paddingTop: "1.5rem", marginBottom: "1.5rem" }}>
+              <p style={{ fontSize: 14, marginBottom: "0.5rem" }}><strong>What to expect:</strong></p>
+              <p style={{ color: "var(--muted)", fontSize: 14 }}>· 5 steps · ~15 minutes · One Loom video required</p>
+              <p style={{ fontSize: 14, marginTop: "1rem", marginBottom: "0.5rem" }}><strong>What happens after:</strong></p>
+              <p style={{ color: "var(--muted)", fontSize: 14 }}>· We review within 7 business days</p>
+              <p style={{ color: "var(--muted)", fontSize: 14 }}>· Every applicant gets a response</p>
+              <p style={{ color: "var(--muted)", fontSize: 14 }}>· Selected founders enter a Startupathon sprint</p>
+            </div>
+            <button type="button" className="btn-primary" onClick={onBegin}>Begin Application →</button>
+            <button type="button" className="btn-ghost" style={{ display: "block", marginTop: "1rem" }} onClick={onBack}>← Back to site</button>
+            <p className="mono" style={{ fontSize: 11, color: "var(--muted)", marginTop: "2rem" }}>Applications close on a rolling basis. No deadlines.</p>
+          </div>
+        </div>
+      );
+    }
+
+    function StepYou({ form, setForm, onBack, onNext }) {
+      return (
+        <ApplyLayout stepLabel="01 / 05 — ABOUT YOU" step={1}>
+          <label className="field-label">Full name</label>
+          <input className="field-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <label className="field-label" style={{ marginTop: "1.25rem" }}>Email address</label>
+          <input type="email" className="field-input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <label className="field-label" style={{ marginTop: "1.25rem" }}>Your online presence</label>
+          <p className="field-hint">Portfolio, LinkedIn, GitHub, or personal site — share whatever shows your work best.</p>
+          <input className="field-input" value={form.online} onChange={(e) => setForm({ ...form, online: e.target.value })} />
+          <label className="field-label" style={{ marginTop: "1.5rem" }}>Are you applying solo or with a team?</label>
+          <div className="pill-radio" style={{ marginTop: "0.75rem" }}>
+            {[
+              { id: "solo", label: "Solo — I'm the only founder" },
+              { id: "team", label: "With a co-founder(s)" },
+              { id: "cofounder", label: "Looking for a co-founder through Persist" },
+            ].map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                className={form.teamType === o.id ? "selected" : ""}
+                onClick={() => setForm({ ...form, teamType: o.id })}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+          {form.teamType === "team" && (
+            <div style={{ marginTop: "1rem" }}>
+              <label className="field-label">How many co-founders?</label>
+              <input className="field-input" type="number" min="1" value={form.teamCount} onChange={(e) => setForm({ ...form, teamCount: e.target.value })} style={{ maxWidth: 120 }} />
+            </div>
+          )}
+          <ApplyNav onBack={onBack} onNext={onNext} nextDisabled={!form.name || !form.email} />
+        </ApplyLayout>
+      );
+    }
+
+    function StepIdea({ form, setForm, onBack, onNext }) {
+      const maxChars = 300;
+      return (
+        <ApplyLayout stepLabel="02 / 05 — THE IDEA" step={2}>
+          <label className="field-label">What are you building?</label>
+          <p className="field-hint">Describe it in 2–3 sentences. Pretend you're explaining it to a smart friend who's never heard of it.</p>
+          <textarea
+            className="field-textarea"
+            maxLength={maxChars}
+            value={form.idea}
+            onChange={(e) => setForm({ ...form, idea: e.target.value })}
+          />
+          <p className="mono" style={{ fontSize: 11, color: "var(--muted)", textAlign: "right" }}>{form.idea.length} / {maxChars} characters</p>
+          <label className="field-label" style={{ marginTop: "1.25rem" }}>What's the problem this solves, and who has it?</label>
+          <textarea className="field-textarea" value={form.problem} onChange={(e) => setForm({ ...form, problem: e.target.value })} />
+          <label className="field-label" style={{ marginTop: "1.5rem" }}>What stage are you at?</label>
+          <div className="pill-radio" style={{ marginTop: "0.75rem" }}>
+            {[
+              { id: "idea", label: "Just an idea — no code yet" },
+              { id: "prototype", label: "Prototype / early build" },
+              { id: "launched", label: "Launched — have early users" },
+              { id: "revenue", label: "Revenue-generating" },
+            ].map((o) => (
+              <button key={o.id} type="button" className={form.stage === o.id ? "selected" : ""} onClick={() => setForm({ ...form, stage: o.id })}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+          <ApplyNav onBack={onBack} onNext={onNext} nextDisabled={!form.idea.trim()} />
+        </ApplyLayout>
+      );
+    }
+
+    function StepProof({ form, setForm, onBack, onNext }) {
+      return (
+        <ApplyLayout stepLabel="03 / 05 — PROOF OF WORK" step={3}>
+          <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: "1.5rem" }}>
+            Have you built anything yet? Share what exists. If you have none of these, that's okay — skip this step. We fund ideas too, not just existing products.
+          </p>
+          <label className="field-label">Prototype or live product (URL)</label>
+          <input className="field-input" placeholder="https://" value={form.productUrl} onChange={(e) => setForm({ ...form, productUrl: e.target.value })} />
+          <p className="optional-tag">Optional</p>
+          <label className="field-label" style={{ marginTop: "1.25rem" }}>Supporting files</label>
+          <p className="field-hint">Pitch deck, mockups, one-pager — upload or paste a Google Drive / Dropbox link.</p>
+          <input className="field-input" value={form.files} onChange={(e) => setForm({ ...form, files: e.target.value })} />
+          <p className="optional-tag">Optional · Max 20MB · PDF, PPTX, PNG</p>
+          <label className="field-label" style={{ marginTop: "1.25rem" }}>Any traction or revenue to mention?</label>
+          <textarea className="field-textarea" value={form.traction} onChange={(e) => setForm({ ...form, traction: e.target.value })} />
+          <p className="optional-tag">Optional — leave blank if pre-launch</p>
+          <ApplyNav onBack={onBack} onNext={onNext} />
+        </ApplyLayout>
+      );
+    }
+
+    function StepChallenge({ form, setForm, onBack, onNext }) {
+      const max = 500;
+      return (
+        <ApplyLayout stepLabel="04 / 05 — ONE QUESTION" step={4}>
+          <p className="display" style={{ fontSize: 28, fontStyle: "italic", lineHeight: 1.4, marginBottom: "1.5rem" }}>
+            You get dropped in a new city with a laptop, no contacts, and 3 days to make $1,000. What do you do?
+          </p>
+          <textarea
+            className="field-textarea"
+            style={{ minHeight: 180 }}
+            maxLength={max}
+            value={form.challenge}
+            onChange={(e) => setForm({ ...form, challenge: e.target.value })}
+          />
+          <p style={{ fontSize: 13, color: "var(--muted)", marginTop: "0.75rem" }}>
+            We're not looking for the "right" answer. We're looking for how you think.
+          </p>
+          <p className="mono" style={{ fontSize: 11, color: "var(--muted)", textAlign: "right" }}>{form.challenge.length} / {max} characters</p>
+          <ApplyNav onBack={onBack} onNext={onNext} nextDisabled={!form.challenge.trim()} />
+        </ApplyLayout>
+      );
+    }
+
+    function StepVideo({ form, setForm, onBack, onNext }) {
+      return (
+        <ApplyLayout stepLabel="05 / 05 — INTRODUCE YOURSELF" step={5}>
+          <p style={{ marginBottom: "1rem" }}>Record a <strong>3–5 minute Loom video</strong>. This is required.</p>
+          <div className="card" style={{ padding: "1.5rem", marginBottom: "1.5rem" }}>
+            <p style={{ fontSize: 14, marginBottom: "0.75rem" }}>In your video, cover:</p>
+            <ol style={{ margin: 0, paddingLeft: "1.25rem", color: "var(--muted)", fontSize: 14, lineHeight: 1.8 }}>
+              <li>Who you are (30 seconds)</li>
+              <li>What you're building and why (90 seconds)</li>
+              <li>Why you're the right person to build it (60 seconds)</li>
+              <li>What you'd do in your first 30 days at Persist (60 seconds)</li>
+            </ol>
+            <p style={{ fontSize: 13, color: "var(--muted)", marginTop: "1rem", marginBottom: 0 }}>Don't over-produce it. We want to see you think, not edit.</p>
+          </div>
+          <label className="field-label">Paste your Loom video link</label>
+          <input className="field-input" placeholder="https://loom.com/share/" value={form.loomUrl} onChange={(e) => setForm({ ...form, loomUrl: e.target.value })} />
+          <a href="https://www.loom.com" target="_blank" rel="noopener noreferrer" className="text-link-accent" style={{ fontSize: 13, display: "inline-block", marginTop: "0.75rem" }}>
+            → Create a free Loom account (takes 2 minutes)
+          </a>
+          <label className="field-label" style={{ marginTop: "1.5rem" }}>How did you hear about Persist?</label>
+          <select className="field-select" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })}>
+            <option value="">Select one</option>
+            {SOURCE_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <ApplyNav onBack={onBack} onNext={onNext} nextLabel="Review Application →" nextDisabled={!form.loomUrl.trim()} />
+        </ApplyLayout>
+      );
+    }
+
+    function StepReview({ form, setForm, onBack, onSubmit, submitting }) {
+      const stageLabels = { idea: "Just an idea", prototype: "Prototype", launched: "Launched", revenue: "Revenue-generating" };
+      const teamLabels = { solo: "Solo founder", team: `With ${form.teamCount} co-founder(s)`, cofounder: "Seeking co-founder via Persist" };
+      const sections = [
+        { title: "YOU", editStep: 1, lines: [[`Name: ${form.name}`], [`Email: ${form.email}`], [`Online: ${form.online || "—"}`], [teamLabels[form.teamType]]] },
+        { title: "THE IDEA", editStep: 2, lines: [[`Building: ${form.idea.slice(0, 60)}${form.idea.length > 60 ? "…" : ""}`], [`Stage: ${stageLabels[form.stage]}`]] },
+        { title: "PROOF OF WORK", editStep: 3, lines: [[`Product: ${form.productUrl || "—"}`], [`Traction: ${form.traction || "—"}`]] },
+        { title: "THE CHALLENGE", editStep: 4, lines: [[`Your answer: ${form.challenge.slice(0, 50)}${form.challenge.length > 50 ? "…" : ""}`]] },
+        { title: "YOUR VIDEO", editStep: 5, lines: [[`Loom: ${form.loomUrl}`], [`Source: ${form.source || "—"}`]] },
+      ];
+      return (
+        <ApplyLayout stepLabel="REVIEW YOUR APPLICATION" step={5}>
+          <p style={{ color: "var(--muted)", marginBottom: "2rem" }}>Take a moment. This is what we'll see.</p>
+          {sections.map((sec) => (
+            <div key={sec.title} style={{ marginBottom: "1.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--border)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
+                <span className="mono" style={{ fontSize: 11, color: "var(--accent)" }}>{sec.title}</span>
+                <button type="button" className="text-link-accent mono" style={{ fontSize: 11, background: "none", border: "none" }} onClick={() => onBack(sec.editStep)}>Edit ↗</button>
+              </div>
+              {sec.lines.map((line, i) => (
+                <p key={i} style={{ fontSize: 14, color: "var(--muted)", margin: "0.25rem 0" }}>{line[0]}</p>
+              ))}
+            </div>
+          ))}
+          <label style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start", marginBottom: "1rem", cursor: "pointer" }}>
+            <input type="checkbox" checked={form.confirmAccurate} onChange={(e) => setForm({ ...form, confirmAccurate: e.target.checked })} style={{ marginTop: 4 }} />
+            <span style={{ fontSize: 14 }}>I confirm all information is accurate.</span>
+          </label>
+          <label style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start", marginBottom: "1.5rem", cursor: "pointer" }}>
+            <input type="checkbox" checked={form.confirmResponse} onChange={(e) => setForm({ ...form, confirmResponse: e.target.checked })} style={{ marginTop: 4 }} />
+            <span style={{ fontSize: 14 }}>I understand the Fellowship is competitive and responses are sent within 7 business days.</span>
+          </label>
+          <ApplyNav
+            onBack={() => onBack(5)}
+            onNext={onSubmit}
+            nextLabel={submitting ? "Submitting..." : "Submit Application →"}
+            nextDisabled={!form.confirmAccurate || !form.confirmResponse || submitting}
+          />
+        </ApplyLayout>
+      );
+    }
+
+    function StepConfirm({ form, onHome }) {
+      const firstName = form.name.split(" ")[0] || "Founder";
+      return (
+        <div className="apply-shell" style={{ textAlign: "center" }}>
+          <div style={{ maxWidth: 480 }}>
+            <p style={{ fontSize: 48, color: "var(--accent)", marginBottom: "1rem" }}>●</p>
+            <h1 className="display" style={{ fontSize: 48, fontStyle: "italic", margin: "0 0 2rem" }}>Application Received.</h1>
+            <div style={{ borderTop: "1px solid var(--border)", paddingTop: "2rem", marginBottom: "2rem" }}>
+              <p style={{ fontSize: 18, marginBottom: "1rem" }}>{firstName}, we have your application.</p>
+              <p style={{ color: "var(--muted)", lineHeight: 1.7 }}>
+                You'll hear from us within 7 business days. We review every application personally. No bots. No bulk rejections.
+              </p>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", alignItems: "center", marginBottom: "2rem" }}>
+              <a href="#" className="text-link">→ Read the Persist Blog</a>
+              <a href="#portfolio" className="text-link" onClick={onHome}>→ Explore our Portfolio</a>
+              <a href="#" className="text-link">→ Follow us on LinkedIn for updates</a>
+            </div>
+            <p className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>
+              A confirmation email has been sent to {form.email || "your email"}
+            </p>
+            <button type="button" className="btn-ghost" style={{ marginTop: "2rem" }} onClick={onHome}>← Back to homepage</button>
+          </div>
+        </div>
+      );
+    }
+
+    function LandingPage({ onApply }) {
+      return (
+        <>
+          <Nav onApply={onApply} />
+          <Hero onApply={onApply} />
+          <Ticker />
+          <Credibility />
+          <About />
+          <Portfolio />
+          <Model onApply={onApply} />
+          <Testimonials />
+          <Footer onApply={onApply} />
+        </>
+      );
+    }
+
+    function App() {
+      const [view, setView] = useState("landing");
+      const [form, setForm] = useState(INITIAL_FORM);
+      const [submitting, setSubmitting] = useState(false);
+
+      const goApply = () => { setView("gate"); window.scrollTo(0, 0); };
+      const goLanding = () => { setView("landing"); window.scrollTo(0, 0); };
+
+      const handleSubmit = () => {
+        setSubmitting(true);
+        setTimeout(() => {
+          setSubmitting(false);
+          setView("confirm");
+        }, 1200);
+      };
+
+      if (view === "landing") {
+        return <LandingPage onApply={goApply} />;
+      }
+
+      const applyNav = (
+        <nav className="nav-sticky">
+          <div style={{ maxWidth: 1200, margin: "0 auto", padding: "1rem 1.5rem", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <button type="button" className="btn-ghost" onClick={goLanding}>← Persist Foundry</button>
+            <ThemeToggle />
+          </div>
+        </nav>
+      );
+
+      if (view === "gate") {
+        return <>{applyNav}<ApplicationGate onBegin={() => setView("step1")} onBack={goLanding} /></>;
+      }
+
+      const goStep = (n) => setView(`step${n}`);
+
+      const steps = {
+        step1: <StepYou form={form} setForm={setForm} onBack={() => setView("gate")} onNext={() => goStep(2)} />,
+        step2: <StepIdea form={form} setForm={setForm} onBack={() => goStep(1)} onNext={() => goStep(3)} />,
+        step3: <StepProof form={form} setForm={setForm} onBack={() => goStep(2)} onNext={() => goStep(4)} />,
+        step4: <StepChallenge form={form} setForm={setForm} onBack={() => goStep(3)} onNext={() => goStep(5)} />,
+        step5: <StepVideo form={form} setForm={setForm} onBack={() => goStep(4)} onNext={() => setView("review")} />,
+        review: (
+          <StepReview
+            form={form}
+            setForm={setForm}
+            onBack={(s) => setView(s === 5 ? "step5" : `step${s}`)}
+            onSubmit={handleSubmit}
+            submitting={submitting}
+          />
+        ),
+        confirm: <StepConfirm form={form} onHome={goLanding} />,
+      };
+
+      return (
+        <>
+          {applyNav}
+          {steps[view] || steps.step1}
+        </>
+      );
+    }
+
+    createRoot(document.getElementById("root")).render(
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
+    );
+  </script>
+</body>
+
+</html>
